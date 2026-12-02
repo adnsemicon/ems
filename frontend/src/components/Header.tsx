@@ -1,5 +1,5 @@
 import React from 'react';
-import { Employee } from '@shared/types';
+import { Employee, isManagerRole } from '@shared/types';
 import { LogOut, Users, Shield, Github } from 'lucide-react';
 
 interface HeaderProps {
@@ -58,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({ user, activeTab, setActiveTab, o
               >
                 Daily Updates
               </button>
-              {user.role === 'manager' && (
+              {isManagerRole(user.role) && (
                 <button
                   onClick={() => setActiveTab('team')}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({ user, activeTab, setActiveTab, o
                   <div className="flex items-center justify-end gap-1 text-[11px] text-slate-500">
                     <Github className="w-3 h-3 text-slate-400" />
                     <span>@{user.githubUsername}</span>
-                    {user.role === 'employee' && user.managerName && (
+                    {user.managerName && (
                       <>
                         <span>•</span>
                         <span className="text-slate-600 font-medium">Manager: {user.managerName}</span>
@@ -164,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({ user, activeTab, setActiveTab, o
             >
               Daily Updates
             </button>
-            {user.role === 'manager' && (
+            {isManagerRole(user.role) && (
               <button
                 onClick={() => setActiveTab('team')}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap ${

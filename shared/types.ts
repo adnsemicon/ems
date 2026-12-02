@@ -23,6 +23,10 @@ export function isCareerLevel(value: unknown): value is CareerLevel {
   return CAREER_LEVELS.some(level => level.value === value);
 }
 
+export function isManagerRole(role: string | null | undefined): boolean {
+  return role === 'manager' || role === 'admin';
+}
+
 export interface Employee {
   id: string;
   githubId: string;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Employee, DeadlineStatus, DailyUpdate, GitHubIssueItem, Team, TeamMemberUpdate } from '@shared/types';
+import { Employee, DeadlineStatus, DailyUpdate, GitHubIssueItem, Team, TeamMemberUpdate, isManagerRole } from '@shared/types';
 import { api, getStoredToken, clearStoredToken, extractTokenFromUrl } from './api';
 import { Header } from './components/Header';
 import { DeadlineBanner } from './components/DeadlineBanner';
@@ -36,6 +36,16 @@ export function App() {
     text: string;
   } | null>(null);
 
+  const loadManagerTeam = useCallback(async () => {
+    setManagerTeamError(null);
+    try {
+      setManagerTeam(await api.getManagerTeam());
+    } catch (error) {
+      setManagerTeam(null);
+      setManagerTeamError(error instanceof Error ? error.message : 'Failed to load team updates.');
+    }
+  }, []);
+
   // Check login state and initial load
   const loadUserData = useCallback(async () => {
     try {
@@ -60,14 +70,8 @@ export function App() {
       const currentUser = await api.getCurrentUser();
       setUser(currentUser);
 
-      if (currentUser.role === 'manager') {
-        setManagerTeamError(null);
-        try {
-          setManagerTeam(await api.getManagerTeam());
-        } catch (error) {
-          setManagerTeam(null);
-          setManagerTeamError(error instanceof Error ? error.message : 'Failed to load team updates.');
-        }
+      if (isManagerRole(currentUser.role)) {
+        await loadManagerTeam();
       } else {
         setManagerTeam(null);
         setManagerTeamError(null);
@@ -97,7 +101,7 @@ export function App() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loadManagerTeam]);
 
   const loadIssues = async () => {
     setIssuesLoading(true);
@@ -116,6 +120,12 @@ export function App() {
   useEffect(() => {
     loadUserData();
   }, [loadUserData]);
+
+  useEffect(() => {
+    if (activeTab === 'team' && isManagerRole(user?.role)) {
+      loadManagerTeam();
+    }
+  }, [activeTab, user?.id, user?.role, loadManagerTeam]);
 
   const handleLogout = () => {
     clearStoredToken();
@@ -226,7 +236,7 @@ export function App() {
             {activeTab === 'daily-updates' && <DailyUpdates />}
 
             {/* Tab: Team Summary */}
-            {activeTab === 'team' && user.role === 'manager' && (
+            {activeTab === 'team' && isManagerRole(user.role) && (
               <div className="max-w-6xl mx-auto">
                 <TeamOverview
                   team={managerTeam?.team || null}

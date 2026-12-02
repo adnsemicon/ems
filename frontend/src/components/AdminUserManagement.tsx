@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { CAREER_LEVELS, Employee } from '@shared/types';
+import { CAREER_LEVELS, Employee, isManagerRole } from '@shared/types';
 import { api } from '../api';
 import { AlertCircle, Check, Loader2, Shield, Trash2, Users } from 'lucide-react';
 
@@ -40,7 +40,9 @@ export const AdminUserManagement: React.FC = () => {
           !query ||
           [employee.name, employee.githubUsername, employee.email, employee.officialEmail || '']
             .some(value => value.toLowerCase().includes(query));
-        const matchesRole = roleFilter === 'all' || employee.role === roleFilter;
+        const matchesRole =
+          roleFilter === 'all' ||
+          (roleFilter === 'manager' ? isManagerRole(employee.role) : employee.role === roleFilter);
         const matchesManager =
           managerFilter === 'all' ||
           (managerFilter === 'unassigned'
@@ -193,7 +195,7 @@ export const AdminUserManagement: React.FC = () => {
                 <option value="all">All managers</option>
                 <option value="unassigned">No manager</option>
                 {employees
-                  .filter(manager => manager.role === 'manager')
+                  .filter(manager => isManagerRole(manager.role))
                   .sort((left, right) => left.name.localeCompare(right.name))
                   .map(manager => (
                     <option key={manager.id} value={manager.githubUsername}>
@@ -290,7 +292,7 @@ export const AdminUserManagement: React.FC = () => {
                         className="w-40 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs focus:border-adn-500 focus:outline-none"
                       >
                         <option value="">No manager</option>
-                        {employees.filter(manager => manager.role === 'manager' && manager.id !== employee.id).map(manager => (
+                        {employees.filter(manager => isManagerRole(manager.role) && manager.id !== employee.id).map(manager => (
                           <option key={manager.id} value={manager.githubUsername}>
                             {manager.name} (@{manager.githubUsername})
                           </option>

@@ -10,7 +10,7 @@ import {
 } from './auth';
 import { fetchAssignedIssues } from './githubApp';
 import { prepareDailyReports, recordReportDelivery } from './reports';
-import { isCareerLevel } from '../../../shared/types';
+import { isCareerLevel, isManagerRole } from '../../../shared/types';
 import {
   getDeadlineStatus,
   validateUpdateSections,
@@ -400,8 +400,8 @@ export default {
               official_email: string | null;
               role: string;
             }>();
-          if (!manager || manager.role !== 'manager' || manager.id === employeeId) {
-            return errorResponse('Select a different employee with the manager role.', 400, null, env, request);
+          if (!manager || !isManagerRole(manager.role) || manager.id === employeeId) {
+            return errorResponse('Select a different employee with the manager or admin role.', 400, null, env, request);
           }
 
           const existingTeam = await env.DB.prepare(
@@ -451,7 +451,7 @@ export default {
           .bind(name, officialEmail, teamId, role, requestedLevel, new Date().toISOString(), employeeId)
           .run();
 
-        if (role === 'manager') {
+        if (isManagerRole(role)) {
           const managerProfile = await env.DB.prepare(
             'SELECT name, email, official_email FROM employees WHERE id = ?'
           )
@@ -810,7 +810,7 @@ export default {
         )
           .bind(session.userId)
           .first<{ github_username: string; role: string; level: string }>();
-        if (!employee || employee.role !== 'manager') {
+        if (!employee || !isManagerRole(employee.role)) {
           return errorResponse('Forbidden: Manager access required.', 403, null, env, request);
         }
         if (!isCareerLevel(employee.level)) {
