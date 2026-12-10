@@ -1,9 +1,9 @@
 name: Daily Update Reports & Email Dispatch
 
 on:
-  schedule:
-    # 17:35 UTC = 23:35 Asia/Dhaka (5 minutes after 11:30 PM cutoff)
-    - cron: '35 17 * * *'
+  # schedule:
+  #   # 17:35 UTC = 23:35 Asia/Dhaka (5 minutes after 11:30 PM cutoff)
+  #   - cron: '35 17 * * *'
   workflow_dispatch:
     inputs:
       report_date:
